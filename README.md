@@ -1,5 +1,7 @@
 # opencode-agent-info
 
+![Agent info panel in OpenCode](https://raw.githubusercontent.com/zhanmu-tw/opencode-agent-info/main/docs/agent-info.png)
+
 Install the Agent info plugin in OpenCode:
 
 ```sh
