@@ -81,6 +81,22 @@ describe("createSystemSampler", () => {
     expect(cpusCalls).toBe(2);
   });
 
+  test("keeps sampling on sequential calls instead of caching the first snapshot", async () => {
+    const sample = createSystemSampler(fakeOs([
+      [times({ idle: 100 })],
+      [times({ user: 50, idle: 150 })],
+      [times({ user: 100, idle: 200 })],
+    ]), 250, async () => {});
+
+    const first = await sample();
+    expect(first.cpuPercent).toBe(50);
+    const second = await sample();
+    expect(second).not.toBe(first);
+    expect(second.cpuPercent).toBe(50);
+    const third = await sample();
+    expect(third).not.toBe(second);
+  });
+
   test("tolerates a failing os and reports zeros instead of throwing", async () => {
     const os: OsApi = {
       cpus: () => { throw new Error("no cpus"); },

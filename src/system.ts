@@ -192,19 +192,23 @@ export function createSystemSampler(
     // Coalesce concurrent calls (e.g. two windows polling at once) so
     // they share one measurement instead of racing the previous sample.
     if (pending) return pending;
-    pending = (async () => {
-      try {
-        if (previous === null) {
-          // Prime: a single reading cannot give a percentage, so take
-          // one, wait briefly, and measure against it.
-          sampleOnce();
-          await delay(primeIntervalMs);
-        }
-        return sampleOnce();
-      } finally {
-        pending = null;
+    const run = (async () => {
+      if (previous === null) {
+        // Prime: a single reading cannot give a percentage, so take
+        // one, wait briefly, and measure against it.
+        sampleOnce();
+        await delay(primeIntervalMs);
       }
+      return sampleOnce();
     })();
-    return pending;
+    pending = run;
+    // Clear via a microtask attached after the assignment. Clearing in a
+    // `finally` inside the async function would run before the assignment
+    // on the non-prime path (no await there), leaving the settled promise
+    // cached forever and every later call returning the same snapshot.
+    void run.finally(() => {
+      if (pending === run) pending = null;
+    });
+    return run;
   };
 }

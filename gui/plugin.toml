@@ -1,6 +1,6 @@
 id = "agent-info"
 name = "Agent info"
-version = "0.1.1"
+version = "0.1.2"
 contract = "1.22"
 entry = "init.ts"
 description = "Shows CPU and memory usage of the device running the OpenCode server (local or remote agent) above the sessions list."

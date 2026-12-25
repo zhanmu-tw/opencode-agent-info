@@ -3,17 +3,12 @@ import ui from "@opencode/ui";
 
 interface AgentStatus {
   hostname: string;
-  platform: string;
-  arch: string;
-  release: string;
   cpuModel: string;
-  cpuCount: number;
   cpuPercent: number | null;
   memTotalBytes: number;
   memUsedBytes: number;
   memFreeBytes: number;
   memPercent: number;
-  loadAverage1Min: number;
   uptimeSeconds: number;
   fetchedAt: string;
 }
@@ -177,14 +172,13 @@ export default plugin.defineWindow((ctx) => {
             cpu === null
               ? ui.progressBar({ indeterminate: true })
               : ui.progressBar({ value: cpu, max: 100, tone: usageTone(cpu) }),
-            ui.text(`${cpuDisplayName(s.cpuModel)} · ${s.cpuCount} core${s.cpuCount === 1 ? "" : "s"} · load 1m ${s.loadAverage1Min.toFixed(2)}`, { size: 11, color: "text-faint" }),
+            ui.text(cpuDisplayName(s.cpuModel), { size: 11, color: "text-faint" }),
             ui.row({ w: "full", align: "center", gap: 6 }, [
               ui.text("Memory", { size: 12, weight: "semibold", color: "text-base", grow: 1 }),
               ui.text(`${s.memPercent.toFixed(1)}%`, { size: 14, weight: "semibold", color: "text-base", tabular: true }),
             ]),
             ui.progressBar({ value: s.memPercent, max: 100, tone: usageTone(s.memPercent) }),
-            ui.text(`${formatBytes(s.memUsedBytes)} of ${formatBytes(s.memTotalBytes)} used`, { size: 11, color: "text-faint" }),
-            ui.text(`${s.platform} ${s.arch} ${s.release} · up ${formatUptime(s.uptimeSeconds)}`, { size: 11, color: "text-faint" }),
+            ui.text(`${formatBytes(s.memUsedBytes)} of ${formatBytes(s.memTotalBytes)} used · up ${formatUptime(s.uptimeSeconds)}`, { size: 11, color: "text-faint" }),
           ],
         );
       });
