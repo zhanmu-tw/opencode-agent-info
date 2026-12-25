@@ -139,7 +139,7 @@ export default plugin.defineWindow((ctx) => {
 
   ctx.AddSlot({
     id: "agent-info",
-    at: "sidebar.section",
+    at: "sidebar.footer",
     render: (view) => {
       const version = changed.Version();
       return view.Memo("agent-info", `${state.loading}:${state.status?.hostname}:${state.status?.cpuPercent}:${state.status?.memPercent}:${state.status?.memUsedBytes}:${state.status?.fetchedAt}:${state.fetchError}:${version}`, () => {
