@@ -1,0 +1,36 @@
+{
+  "name": "opencode-agent-info",
+  "version": "0.1.0",
+  "description": "OpenCode Desktop plugin that shows CPU and memory usage of the device running the OpenCode server (local or remote agent) above the sessions list.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": ["src", "gui"],
+  "keywords": ["opencode", "opencode-plugin", "cpu", "memory", "system", "usage"],
+  "author": "zhanmu-tw",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhanmu-tw/opencode-agent-info.git"
+  },
+  "homepage": "https://github.com/zhanmu-tw/opencode-agent-info#readme",
+  "bugs": {
+    "url": "https://github.com/zhanmu-tw/opencode-agent-info/issues"
+  },
+  "engines": {
+    "bun": ">=1.0"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12"
+  }
+}
