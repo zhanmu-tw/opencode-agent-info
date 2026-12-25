@@ -34,40 +34,10 @@ export default plugin.defineWindow((ctx) => {
   // be meaningful.
   const REFRESH_INTERVAL_SECONDS = 1;
 
-  function formatLocalTime(value: string): string {
-    try {
-      const date = new Date(value);
-      const timestamp = date.getTime();
-      if (!Number.isFinite(timestamp)) return value;
-
-      try {
-        const I18n = ctx.GetService("I18n");
-        const formatted = I18n.Date(timestamp, "monthDayTimeZone");
-        if (formatted) return formatted;
-      } catch {
-        // Older hosts may not expose I18n.Date.
-      }
-
-      try {
-        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const formatted = new Intl.DateTimeFormat(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-          timeZone,
-          timeZoneName: "short",
-        }).format(date);
-        if (formatted) return formatted;
-      } catch {
-        // The Rune runtime may not provide browser Intl.
-      }
-    } catch {
-      // Keep the original timestamp if date parsing is unavailable.
-    }
-    return value;
+  function cpuDisplayName(model: string): string {
+    // Drop the frequency suffix, e.g. "Intel(R) ... @ 2.50GHz" -> "Intel(R) ...".
+    const name = model.split(" @ ")[0]?.trim();
+    return name || model;
   }
 
   function formatBytes(bytes: number): string {
@@ -207,14 +177,14 @@ export default plugin.defineWindow((ctx) => {
             cpu === null
               ? ui.progressBar({ indeterminate: true })
               : ui.progressBar({ value: cpu, max: 100, tone: usageTone(cpu) }),
-            ui.text(`${s.cpuModel} · ${s.cpuCount} core${s.cpuCount === 1 ? "" : "s"} · load 1m ${s.loadAverage1Min.toFixed(2)}`, { size: 11, color: "text-faint" }),
+            ui.text(`${cpuDisplayName(s.cpuModel)} · ${s.cpuCount} core${s.cpuCount === 1 ? "" : "s"} · load 1m ${s.loadAverage1Min.toFixed(2)}`, { size: 11, color: "text-faint" }),
             ui.row({ w: "full", align: "center", gap: 6 }, [
               ui.text("Memory", { size: 12, weight: "semibold", color: "text-base", grow: 1 }),
               ui.text(`${s.memPercent.toFixed(1)}%`, { size: 14, weight: "semibold", color: "text-base", tabular: true }),
             ]),
             ui.progressBar({ value: s.memPercent, max: 100, tone: usageTone(s.memPercent) }),
             ui.text(`${formatBytes(s.memUsedBytes)} of ${formatBytes(s.memTotalBytes)} used`, { size: 11, color: "text-faint" }),
-            ui.text(`${s.platform} ${s.arch} ${s.release} · up ${formatUptime(s.uptimeSeconds)} · Checked ${formatLocalTime(s.fetchedAt)}`, { size: 11, color: "text-faint" }),
+            ui.text(`${s.platform} ${s.arch} ${s.release} · up ${formatUptime(s.uptimeSeconds)}`, { size: 11, color: "text-faint" }),
           ],
         );
       });
